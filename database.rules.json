@@ -3,10 +3,10 @@
     "games": {
       "$code": {
         ".read": "auth != null",
-        ".write": "auth != null && ((!data.exists() && newData.child('hostUid').val() === auth.uid) || data.child('hostUid').val() === auth.uid)",
+        ".write": "auth != null && ((!data.exists() && newData.child('hostUid').val() == auth.uid) || data.child('hostUid').val() == auth.uid)",
         "players": {
           "$uid": {
-            ".write": "auth != null && auth.uid === $uid && root.child('games').child($code).exists()",
+            ".write": "auth != null && auth.uid == $uid && root.child('games').child($code).exists()",
             ".read": "auth != null && root.child('games').child($code).child('players').child(auth.uid).exists()"
           }
         }
@@ -15,8 +15,8 @@
     "privateSelections": {
       "$code": {
         "$uid": {
-          ".read": "auth != null && (auth.uid === $uid || root.child('games').child($code).child('hostUid').val() === auth.uid)",
-          ".write": "auth != null && (auth.uid === $uid || root.child('games').child($code).child('hostUid').val() === auth.uid)"
+          ".read": "auth != null && (auth.uid == $uid || root.child('games').child($code).child('hostUid').val() == auth.uid)",
+          ".write": "auth != null && (auth.uid == $uid || root.child('games').child($code).child('hostUid').val() == auth.uid)"
         }
       }
     }
