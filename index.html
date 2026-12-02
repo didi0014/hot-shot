@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HOT SHOT — Arcade Party Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#17142b;--panel:#242044;--panel2:#302a59;--cream:#fff4d6;--yellow:#ffdb58;--pink:#ff5c9a;--cyan:#55e6e0;--green:#83f28f;--muted:#b7b1d6}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#39316d 0,#17142b 65%);color:var(--cream);font-family:Nunito,system-ui,sans-serif}
+header{padding:25px 16px 12px;text-align:center}.logo{font:clamp(24px,6vw,44px) 'Press Start 2P';color:var(--yellow);text-shadow:4px 4px 0 #a83d83,7px 7px 0 #090817;letter-spacing:1px}.tag{margin:14px 0 0;color:var(--cyan);font-weight:900;letter-spacing:3px;font-size:12px}
+main{width:min(920px,94vw);margin:12px auto 50px}.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:3px solid #8175b8;box-shadow:0 8px 0 #090817,0 0 30px #5c4aa833;border-radius:12px;padding:clamp(16px,3vw,28px);margin:18px 0}
+h2{font:14px 'Press Start 2P';line-height:1.7;color:var(--yellow);margin:0 0 20px}h3{color:var(--cyan);margin:4px 0 12px}
+p{line-height:1.5}.muted{color:var(--muted)}.small{font-size:13px}.hidden{display:none!important}
+label{display:block;font-weight:900;margin:12px 0 6px}input,select{width:100%;padding:13px 14px;border:2px solid #8c82bd;border-radius:8px;background:#17142b;color:white;font:700 16px Nunito}
+button{border:0;border-radius:8px;padding:13px 18px;background:var(--yellow);color:#211a3c;font:900 14px Nunito;cursor:pointer;box-shadow:0 4px 0 #a77828;transition:transform .08s,filter .08s}button:hover{filter:brightness(1.08);transform:translateY(-1px)}button:active{transform:translateY(3px);box-shadow:0 1px 0 #a77828}button.secondary{background:var(--cyan);box-shadow:0 4px 0 #258b8b}button.danger{background:var(--pink);box-shadow:0 4px 0 #a52f66}button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.avatar-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px}.avatar{font-size:25px;padding:10px 4px;background:#17142b;border:2px solid #665d91;box-shadow:none}.avatar.selected{border-color:var(--yellow);background:#51446f;outline:2px solid var(--yellow)}
+.status{padding:12px;border:2px dashed #8175b8;border-radius:8px;color:var(--cyan);font-weight:900;margin:12px 0}.code{font:22px 'Press Start 2P';letter-spacing:4px;color:var(--yellow)}.players{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.player{background:#17142b;border:2px solid #514a7a;border-radius:8px;padding:12px;text-align:center}.player .emoji{font-size:27px}.player strong{display:block;margin-top:4px}.score{color:var(--yellow);font-weight:900}
+.choice-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}.choice{background:#17142b;color:var(--cream);border:2px solid #665d91;box-shadow:none}.choice.selected{border-color:var(--cyan);background:#244b5a;outline:2px solid var(--cyan)}.choice .emoji{font-size:24px;display:block;margin-bottom:5px}
+.big{font:clamp(16px,3vw,24px) 'Press Start 2P';line-height:1.7;color:var(--yellow);text-align:center}.center{text-align:center}.notice{background:#3b254d;border-left:5px solid var(--pink);padding:13px;border-radius:6px}.good{border-left-color:var(--green)}.vote-row{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;background:#17142b;border-radius:6px;margin:7px 0}.bar{height:8px;background:#514a7a;border-radius:10px;overflow:hidden;margin-top:5px}.bar span{display:block;height:100%;background:var(--cyan)}
+footer{text-align:center;color:#8d86b1;font-size:12px;padding:15px}
+@media(max-width:520px){.avatar-grid{grid-template-columns:repeat(4,1fr)}.actions button{flex:1}.code{font-size:18px}}
+</style>
+</head>
+<body>
+<header><div class="logo">HOT SHOT</div><div class="tag">A SECRET ROLE ARCADE GAME</div></header>
+<main>
+<section id="home" class="panel">
+<h2>INSERT COIN / START GAME</h2>
+<p>Gather your crew. One player is the Hot Shot. Everyone else tries to figure out who it is.</p>
+<div class="grid">
+<div><h3>Create a game</h3><p class="muted small">Start a room and share its code with everyone.</p><button id="createBtn">CREATE GAME</button></div>
+<div><h3>Join a game</h3><label for="joinCode">GAME CODE</label><input id="joinCode" maxlength="5" placeholder="ABCDE" autocomplete="off"><div class="actions"><button id="joinBtn" class="secondary">JOIN GAME</button></div></div>
+</div>
+</section>
+
+<section id="profile" class="panel hidden">
+<h2>PLAYER SETUP</h2><label for="nickname">Choose a nickname</label><input id="nickname" maxlength="16" placeholder="PLAYER ONE">
+<label>Choose your arcade avatar</label><div id="avatarGrid" class="avatar-grid"></div>
+<div class="actions"><button id="profileContinue">CONTINUE</button></div>
+</section>
+
+<section id="lobby" class="panel hidden">
+<h2>GAME LOBBY</h2><div class="center"><p class="muted">SHARE THIS GAME CODE</p><div id="roomCode" class="code"></div><p class="small muted">Players can join using this code.</p></div>
+<h3>PLAYERS <span id="playerCount"></span></h3><div id="lobbyPlayers" class="players"></div>
+<div id="hostLobbyControls" class="actions hidden"><button id="startGame">START GAME</button></div>
+<div id="guestWaiting" class="status hidden">Waiting for the host to start the game…</div>
+</section>
+
+<section id="game" class="panel hidden">
+<div class="grid"><div><div class="muted small">ROUND</div><div id="roundNo" class="code">1</div></div><div><div class="muted small">ROUND LEADER</div><div id="leaderName" class="score"></div></div><div><div class="muted small">GAME PHASE</div><div id="phaseName" class="score"></div></div></div>
+<div id="gameStatus" class="status"></div>
+<div id="selectionArea" class="hidden"><h3 id="selectionTitle">Who is the Hot Shot?</h3><p id="selectionHelp" class="muted small"></p><div id="selectionChoices" class="choice-list"></div><div class="actions"><button id="submitSelection">LOCK IN SELECTION</button></div></div>
+<div id="conflictArea" class="hidden"><div class="notice"><strong>HOT SHOT CONFLICT!</strong><p>More than one player has claimed the role. The players who selected “I am the Hot Shot” must change their selections before the game can continue.</p></div></div>
+<div id="tallyArea" class="hidden"><h3>INITIAL TALLY</h3><div id="tallyList"></div><p class="muted small">The Hot Shot's identity is still secret.</p><div id="changeArea" class="hidden"><h3>Want to change your selection?</h3><div id="changeChoices" class="choice-list"></div><div class="actions"><button id="finalizeVote">FINALIZE SELECTION</button></div></div></div>
+<div id="revealArea" class="hidden center"><div class="big">THE HOT SHOT IS…</div><div id="hotShotReveal" class="big"></div><div id="roundResults"></div></div>
+<div id="hostGameControls" class="actions hidden"></div>
+</section>
+
+<section id="scores" class="panel hidden">
+<h2>ARCADE SCOREBOARD</h2><div id="scorePlayers" class="players"></div>
+</section>
+
+<section id="winner" class="panel hidden center">
+<div class="big">GAME OVER!</div><div style="font-size:68px;margin:20px">🏆</div><div class="big" id="winnerName">CHAMPION!</div><p id="winnerScore" class="score"></p><p id="winnerDetail" class="muted"></p><div class="actions" style="justify-content:center"><button id="backHome">BACK TO ARCADE</button></div>
+</section>
+<div id="error" class="panel hidden notice"></div>
+</main>
+<footer>HOT SHOT · ORIGINAL PIXEL-ARCADE PARTY GAME</footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getDatabase, ref, set, get, update, onValue, runTransaction, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+// 1) Paste your Firebase web app configuration here.
+const firebaseConfig = {
+  apiKey: "AIzaSyBqQ69QGksqFVboMikYV0CGobNTXJieCNE",
+  authDomain: "hot-shot-30eaa.firebaseapp.com",
+  databaseURL: "https://hot-shot-30eaa-default-rtdb.firebaseio.com",
+  projectId: "hot-shot-30eaa",
+  storageBucket: "hot-shot-30eaa.firebasestorage.app",
+  messagingSenderId: "1086548030465",
+  appId: "1:1086548030465:web:ee6c8e9ab0b5d501467c00",
+  measurementId: "G-CHY83KZNT3"
+};
+
+const $ = id => document.getElementById(id);
+const avatars = ["👾","🚀","🕹️","👻","🤖","🐸","🦊","🐱","🐼","🦄","⭐","🍄"];
+let app,auth,db,uid,roomCode="",isHost=false,profile={name:"",avatar:avatars[0]},room=null,privatePicks={},selected="",unsubRoom=null,unsubPrivate=null;
+const show = id => $(id).classList.remove("hidden");
+const hide = id => $(id).classList.add("hidden");
+function err(message){$("error").textContent=message;show("error");}
+function clearErr(){hide("error");}
+function section(id){["home","profile","lobby","game","winner","scores"].forEach(x=>hide(x));show(id);clearErr();}
+function cleanName(s){return (s||"").trim().slice(0,16)||"PLAYER";}
+function code(){return Math.random().toString(36).slice(2,7).toUpperCase();}
+function dbref(path){return ref(db,path);}
+function playerList(){return Object.entries(room?.players||{}).map(([id,p])=>({id,...p}));}
+function me(){return room?.players?.[uid];}
+function leaderId(){return room?.round?.leaderId;}
+function eligible(){return playerList().filter(p=>p.id!==leaderId());}
+function pickPath(id){return `privateSelections/${roomCode}/${id}`;}
+function isMyTurnToSelect(){return room && ["selecting","claimConflict","noClaim"].includes(room.phase) && uid!==leaderId() && !room.round?.finalized?.[uid];}
+function playerCard(p,score=true){return `<div class="player"><div class="emoji">${p.avatar||"👾"}</div><strong>${escapeHtml(p.name)}</strong>${score?`<div class="score">${p.score||0} PTS</div>`:""}</div>`;}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function initFirebase(){
+ if(firebaseConfig.apiKey.startsWith("PASTE")){err("First connect a Firebase project: open index.html and replace the placeholder values in firebaseConfig. See README.md for the steps.");return;}
+ app=initializeApp(firebaseConfig);auth=getAuth(app);db=getDatabase(app);
+ signInAnonymously(auth).catch(e=>err("Firebase sign-in failed: "+e.message));
+ onAuthStateChanged(auth,u=>{if(u){uid=u.uid; $("createBtn").disabled=false;$("joinBtn").disabled=false;}});
+}
+$("createBtn").disabled=true;$("joinBtn").disabled=true;
+$("createBtn").onclick=()=>{if(!uid){err("Connecting to the game service. Try again in a moment.");return;}beginProfile("create");};
+$("joinBtn").onclick=()=>{if(!uid){err("Connecting to the game service. Try again in a moment.");return;}roomCode=$("joinCode").value.trim().toUpperCase();if(roomCode.length!==5){err("Enter the five-character game code.");return;}beginProfile("join");};
+let pendingMode="create";
+function beginProfile(mode){pendingMode=mode;profile.avatar=avatars[0];$("nickname").value="";renderAvatars();section("profile");}
+function renderAvatars(){$("avatarGrid").innerHTML=avatars.map(a=>`<button class="avatar ${profile.avatar===a?"selected":""}" data-avatar="${a}">${a}</button>`).join("");$("avatarGrid").querySelectorAll("button").forEach(b=>b.onclick=()=>{profile.avatar=b.dataset.avatar;renderAvatars();});}
+$("profileContinue").onclick=async()=>{
+ profile.name=cleanName($("nickname").value);
+ try{
+  if(pendingMode==="create"){
+   roomCode=code();isHost=true;
+   const initial={hostUid:uid,phase:"lobby",roundNo:0,createdAt:Date.now(),players:{[uid]:{name:profile.name,avatar:profile.avatar,score:0,joinedAt:Date.now()}},history:[]};
+   await set(dbref(`games/${roomCode}`),initial);
+  }else{
+   isHost=false;const snap=await get(dbref(`games/${roomCode}`));
+   if(!snap.exists())throw new Error("That game code wasn't found.");
+   const data=snap.val();if(data.phase!=="lobby")throw new Error("That game has already started.");
+   if(Object.keys(data.players||{}).length>=10)throw new Error("This game is full (10 players maximum).");
+   await set(dbref(`games/${roomCode}/players/${uid}`),{name:profile.name,avatar:profile.avatar,score:0,joinedAt:Date.now()});
+  }
+  connectRoom();
+ }catch(e){err(e.message);}
+};
+function connectRoom(){
+ if(unsubRoom)unsubRoom();if(unsubPrivate)unsubPrivate();
+ unsubRoom=onValue(dbref(`games/${roomCode}`),snap=>{if(!snap.exists()){err("This game room no longer exists.");return;}room=snap.val();render();});
+ unsubPrivate=onValue(dbref(pickPath(uid)),snap=>{privatePicks=snap.val()||{};render();});
+}
+function render(){
+ if(!room)return;
+ if(room.phase==="lobby")section("lobby");else if(room.phase==="finished")section("winner");else{section("game");}
+ $("roomCode").textContent=roomCode;
+ const ps=playerList().sort((a,b)=>a.joinedAt-b.joinedAt);
+ $("playerCount").textContent=`(${ps.length}/10)`;
+ $("lobbyPlayers").innerHTML=ps.map(p=>playerCard(p,false)).join("");
+ if(isHost){show("hostLobbyControls");hide("guestWaiting");$("startGame").disabled=ps.length<4;}
+ else{hide("hostLobbyControls");show("guestWaiting");}
+ if(room.phase==="lobby")return;
+ if(room.phase==="finished"){renderWinner();return;}
+ renderGame(ps);
+ $("scorePlayers").innerHTML=ps.sort((a,b)=>(b.score||0)-(a.score||0)).map(p=>playerCard(p)).join("");
+ show("scores");
+}
+function renderGame(ps){
+ const r=room.round||{};const leader=room.players?.[r.leaderId];
+ $("roundNo").textContent=room.roundNo;$("leaderName").textContent=leader?.name||"—";$("phaseName").textContent=room.phase.toUpperCase();
+ $("gameStatus").textContent=room.status||"Round in progress.";
+ $("hostGameControls").innerHTML="";hide("hostGameControls");
+ ["selectionArea","conflictArea","tallyArea","revealArea"].forEach(hide);
+ const mine=privatePicks?.selection;
+ if(["selecting","claimConflict","noClaim"].includes(room.phase)){
+  if(room.phase==="claimConflict")show("conflictArea");
+  if(room.phase==="noClaim"){$("gameStatus").textContent="No one has claimed the Hot Shot role yet. One eligible player must select “I am the Hot Shot.”";}
+  if(isMyTurnToSelect()){
+   show("selectionArea");
+   $("selectionTitle").textContent=room.phase==="claimConflict"?"Change your selection":"Who is the Hot Shot?";
+   $("selectionHelp").textContent=room.phase==="claimConflict"&&mine==="SELF"?"You must choose another player.":"Choose a player, or claim the role yourself.";
+   renderChoices("selectionChoices",true,mine);
+   $("submitSelection").textContent=mine?"UPDATE SELECTION":"LOCK IN SELECTION";
+   $("submitSelection").onclick=submitSelection;
+  }else if(uid===leaderId())$("gameStatus").textContent="You're the round leader. Wait for the other players to submit their selections.";
+  else $("gameStatus").textContent="Selection submitted. Waiting for the other players…";
+ }
+ if(room.phase==="tally"||room.phase==="finalizing"){
+  show("tallyArea");renderTally();
+  const canChange=uid!==leaderId() && uid!==r.hotShotId && !r.finalized?.[uid];
+  // Private selections are only exposed to the host; each player sees their own.
+  if(uid!==leaderId() && uid!==r.hotShotId && !r.finalized?.[uid]){
+   show("changeArea");renderChoices("changeChoices",false,mine);
+   $("finalizeVote").onclick=finalizeVote;
+  }else hide("changeArea");
+ }
+ if(room.phase==="reveal"){show("revealArea");renderReveal();}
+ if(isHost){
+  show("hostGameControls");
+  if(room.phase==="selecting"||room.phase==="claimConflict"||room.phase==="noClaim")$("hostGameControls").innerHTML=`<button class="secondary" id="hostCheck">CHECK SELECTIONS</button>`;
+  if(room.phase==="tally"||room.phase==="finalizing")$("hostGameControls").innerHTML=`<button id="hostReveal">REVEAL HOT SHOT & SCORE</button>`;
+  if(room.phase==="reveal")$("hostGameControls").innerHTML=`<button id="nextRound">${room.phase==="reveal"?"NEXT ROUND":""}</button>`;
+  const hc=$("hostCheck");if(hc)hc.onclick=checkSelections;
+  const hr=$("hostReveal");if(hr)hr.onclick=scoreRound;
+  const nr=$("nextRound");if(nr)nr.onclick=startRound;
+ }
+}
+function renderChoices(target,allowSelf,current){
+ const options=eligible().filter(p=>allowSelf||p.id!==uid);
+ $(target).innerHTML=options.map(p=>`<button class="choice ${current===p.id?"selected":""}" data-pick="${p.id}"><span class="emoji">${p.avatar}</span>${escapeHtml(p.name)}</button>`).join("")+(allowSelf?`<button class="choice ${current==="SELF"?"selected":""}" data-pick="SELF"><span class="emoji">⭐</span>I AM THE HOT SHOT</button>`:"");
+ $(target).querySelectorAll("button").forEach(b=>b.onclick=()=>{selected=b.dataset.pick;$(target).querySelectorAll("button").forEach(x=>x.classList.toggle("selected",x.dataset.pick===selected));});
+ selected=current||"";
+}
+async function submitSelection(){
+ if(!selected){err("Choose a player or select I AM THE HOT SHOT.");return;}
+ if(room.phase==="claimConflict"&&selected==="SELF"){err("Choose another player to resolve the Hot Shot conflict.");return;}
+ if(selected===uid){err("To claim the role, use I AM THE HOT SHOT.");return;}
+ await set(dbref(pickPath(uid)),{selection:selected,changed:!!privatePicks.selection,updatedAt:Date.now()});
+ 
+}
+async function checkSelections(){
+ const ps=eligible();const snaps=await Promise.all(ps.map(p=>get(dbref(pickPath(p.id)))));
+ const picks=snaps.map((s,i)=>({id:ps[i].id,selection:s.val()?.selection,changed:s.val()?.changed||false}));
+ if(picks.some(p=>!p.selection)){await update(dbref(`games/${roomCode}`),{status:"Waiting for every eligible player to submit a selection."});return;}
+ const claims=picks.filter(p=>p.selection==="SELF");
+ if(claims.length>1){await update(dbref(`games/${roomCode}`),{phase:"claimConflict",status:"Multiple players have claimed the Hot Shot role. Those players must change their selections."});return;}
+ if(claims.length===0){await update(dbref(`games/${roomCode}`),{phase:"noClaim",status:"A player must claim the Hot Shot role before the round can continue."});return;}
+ const hot=claims[0].id;
+ const counts={};
+ picks.forEach(p=>{if(p.selection!=="SELF")counts[p.selection]=(counts[p.selection]||0)+1;});
+ await set(dbref(`privateSelections/${roomCode}/_round`),{hotShotId:hot});
+ await update(dbref(`games/${roomCode}`),{phase:"tally",status:"Selections are locked. Initial tally is ready.",round:{...room.round,tally:counts}});
+}
+function renderTally(){
+ const counts=room.round?.tally||{};
+ const rows=eligible().filter(p=>p.id!==room.round.hotShotId).map(p=>({p,n:counts[p.id]||0}));
+ $("tallyList").innerHTML=rows.map(x=>`<div class="vote-row"><span>${x.p.avatar} ${escapeHtml(x.p.name)}</span><strong>${x.n} vote${x.n===1?"":"s"}</strong></div>`).join("");
+}
+async function finalizeVote(){
+ if(!selected){err("Choose a different player, or keep your original selection.");return;}
+ if(selected==="SELF"){err("Choose another player.");return;}
+ await set(dbref(pickPath(uid)),{...privatePicks,finalSelection:selected,changed:(privatePicks.selection!==selected)||!!privatePicks.changed,finalized:true});
+}
+async function scoreRound(){
+ const ps=eligible();const records=[];
+ for(const p of ps){const s=await get(dbref(pickPath(p.id)));records.push({id:p.id,...(s.val()||{})});}
+ const hotSnap=await get(dbref(`privateSelections/${roomCode}/_round/hotShotId`));const hot=hotSnap.val();
+ if(!hot){err("The Hot Shot role hasn't been confirmed.");return;}
+ records.forEach(x=>{if(!x.finalSelection)x.finalSelection=x.selection;});\n const correct=records.filter(x=>x.id!==hot&&x.finalSelection===hot).length;
+ const scores={};records.forEach(x=>{
+  if(x.id===hot)return;
+  const delta=x.finalSelection===hot?1:(x.changed?-1:0);
+  scores[x.id]=delta;
+ });
+ scores[hot]=correct===0?4:correct===1?2:1;
+ const updates={};const history=room.history||[];
+ for(const [id,delta] of Object.entries(scores)){updates[`games/${roomCode}/players/${id}/score`]=(room.players[id].score||0)+delta;}
+ const roundHistory={roundNo:room.roundNo,leaderId:leaderId(),hotShotId:hot,correct,scoreChanges:scores,at:Date.now()};
+ const newHistory=[...history,roundHistory];
+ const allScores=playerList().map(p=>({id:p.id,score:(p.score||0)+(scores[p.id]||0),hotCount:newHistory.filter(h=>h.hotShotId===p.id).length,firstHot:newHistory.findIndex(h=>h.hotShotId===p.id)}));
+ const qualifiers=allScores.filter(p=>p.score>=10).sort((a,b)=>b.hotCount-a.hotCount||a.firstHot-b.firstHot);
+ if(qualifiers.length){updates[`games/${roomCode}/phase`]="finished";updates[`games/${roomCode}/winnerId`]=qualifiers[0].id;}
+ else updates[`games/${roomCode}/phase`]="reveal";
+ updates[`games/${roomCode}/status`]=`Round complete. ${correct} player(s) correctly identified the Hot Shot.`;
+ updates[`games/${roomCode}/history`]=newHistory;
+ updates[`games/${roomCode}/round/scoreChanges`]=scores;
+ updates[`games/${roomCode}/round/revealedHotShotId`]=hot;
+ updates[`games/${roomCode}/round/correctCount`]=correct;
+ updates[`games/${roomCode}/round/finalPicks`]=Object.fromEntries(records.map(x=>[x.id,x.finalSelection]));
+ await update(dbref(""),updates);
+}
+function renderReveal(){
+ const hot=room.players?.[room.round?.revealedHotShotId];$("hotShotReveal").textContent=hot?`${hot.avatar} ${hot.name}`:"—";
+ const changes=room.round?.scoreChanges||{};
+ $("roundResults").innerHTML=`<p>${room.round?.correctCount||0} correct guess(es)</p>`+Object.entries(changes).map(([id,d])=>`<div class="vote-row"><span>${escapeHtml(room.players[id]?.name||"Player")}</span><strong class="score">${d>0?"+":""}${d} points</strong></div>`).join("");
+}
+function renderWinner(){
+ const w=room.players?.[room.winnerId];$("winnerName").textContent=w?.name||"CHAMPION";$("winnerScore").textContent=`${w?.score||10} POINTS`;
+ const h=(room.history||[]).filter(x=>x.hotShotId===room.winnerId).length;
+ $("winnerDetail").textContent=`Hot Shot ${h} time${h===1?"":"s"} · Champion of this game!`;
+}
+async function startRound(){
+ const ps=playerList().sort((a,b)=>a.joinedAt-b.joinedAt);if(ps.length<4){err("At least four players are required.");return;}
+ const previous=room.round?.leaderId;let idx=ps.findIndex(p=>p.id===previous);const leader=ps[(idx+1)%ps.length];
+ const nextNo=(room.roundNo||0)+1;
+ // Clear prior private selections, then establish the new round.
+ for(const p of ps)await remove(dbref(pickPath(p.id)));
+ await remove(dbref(`privateSelections/${roomCode}/_round`));
+ await update(dbref(`games/${roomCode}`),{phase:"selecting",roundNo:nextNo,status:"Everyone except the round leader: make your private selection.",round:{leaderId:leader.id,submitted:{},finalized:{}}});
+}
+$("startGame").onclick=async()=>{if(playerList().length<4){err("You need at least four players to start.");return;}await startRound();};
+$("backHome").onclick=()=>{roomCode="";room=null;isHost=false;section("home");};
+initFirebase();
+</script>
+</body></html>
