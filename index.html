@@ -50,6 +50,7 @@ footer{text-align:center;color:#8d86b1;font-size:12px;padding:15px}
 </section>
 
 <section id="game" class="panel hidden">
+<div id="myPlayerName" class="score" style="text-align:center;margin-bottom:18px;font-size:18px"></div>
 <div class="grid"><div><div class="muted small">ROUND</div><div id="roundNo" class="code">1</div></div><div><div class="muted small">ROUND LEADER</div><div id="leaderName" class="score"></div></div><div><div class="muted small">GAME PHASE</div><div id="phaseName" class="score"></div></div></div>
 <div id="gameStatus" class="status"></div>
 <div id="selectionArea" class="hidden"><h3 id="selectionTitle">Who is the Hot Shot?</h3><p id="selectionHelp" class="muted small"></p><div id="selectionChoices" class="choice-list"></div><div class="actions"><button id="submitSelection">LOCK IN SELECTION</button></div></div>
@@ -157,6 +158,7 @@ function render(){
 }
 function renderGame(ps){
  const r=room.round||{};const leader=room.players?.[r.leaderId];
+ $("myPlayerName").textContent=`YOU ARE: ${me()?.name||profile.name||"PLAYER"}`;
  $("roundNo").textContent=room.roundNo;$("leaderName").textContent=leader?.name||"—";$("phaseName").textContent=room.phase.toUpperCase();
  $("gameStatus").textContent=room.status||"Round in progress.";
  $("hostGameControls").innerHTML="";hide("hostGameControls");
@@ -177,9 +179,9 @@ function renderGame(ps){
  }
  if(room.phase==="tally"||room.phase==="finalizing"){
   show("tallyArea");renderTally();
-  const canChange=uid!==leaderId() && uid!==r.hotShotId && !r.finalized?.[uid];
-  // Private selections are only exposed to the host; each player sees their own.
-  if(uid!==leaderId() && uid!==r.hotShotId && !r.finalized?.[uid]){
+  const isHotShot=!!privatePicks?.isHotShot;
+  const alreadyFinalized=!!privatePicks?.finalized;
+  if(uid!==leaderId() && !isHotShot && !alreadyFinalized){
    show("changeArea");renderChoices("changeChoices",false,mine);
    $("finalizeVote").onclick=finalizeVote;
   }else hide("changeArea");
@@ -196,7 +198,7 @@ function renderGame(ps){
  }
 }
 function renderChoices(target,allowSelf,current){
- const options=eligible().filter(p=>allowSelf||p.id!==uid);
+ const options=eligible().filter(p=>p.id!==uid);
  $(target).innerHTML=options.map(p=>`<button class="choice ${current===p.id?"selected":""}" data-pick="${p.id}"><span class="emoji">${p.avatar}</span>${escapeHtml(p.name)}</button>`).join("")+(allowSelf?`<button class="choice ${current==="SELF"?"selected":""}" data-pick="SELF"><span class="emoji">⭐</span>I AM THE HOT SHOT</button>`:"");
  $(target).querySelectorAll("button").forEach(b=>b.onclick=()=>{selected=b.dataset.pick;$(target).querySelectorAll("button").forEach(x=>x.classList.toggle("selected",x.dataset.pick===selected));});
  selected=current||"";
@@ -205,7 +207,7 @@ async function submitSelection(){
  if(!selected){err("Choose a player or select I AM THE HOT SHOT.");return;}
  if(room.phase==="claimConflict"&&selected==="SELF"){err("Choose another player to resolve the Hot Shot conflict.");return;}
  if(selected===uid){err("To claim the role, use I AM THE HOT SHOT.");return;}
- await set(dbref(pickPath(uid)),{selection:selected,changed:!!privatePicks.selection,updatedAt:Date.now()});
+ await set(dbref(pickPath(uid)),{...privatePicks,selection:selected,changed:room.phase==="claimConflict"?!!privatePicks.changed:!!privatePicks.selection,updatedAt:Date.now()});
  
 }
 async function checkSelections(){
@@ -218,8 +220,13 @@ async function checkSelections(){
  const hot=claims[0].id;
  const counts={};
  picks.forEach(p=>{if(p.selection!=="SELF")counts[p.selection]=(counts[p.selection]||0)+1;});
- await set(dbref(`privateSelections/${roomCode}/_round`),{hotShotId:hot});
- await update(dbref(`games/${roomCode}`),{phase:"tally",status:"Selections are locked. Initial tally is ready.",round:{...room.round,tally:counts}});
+ await update(dbref(""),{
+  [`privateSelections/${roomCode}/_round/hotShotId`]:hot,
+  [`privateSelections/${roomCode}/${hot}/isHotShot`]:true,
+  [`games/${roomCode}/phase`]:"tally",
+  [`games/${roomCode}/status`]:"Selections are locked. Initial tally is ready.",
+  [`games/${roomCode}/round/tally`]:counts
+ });
 }
 function renderTally(){
  const counts=room.round?.tally||{};
@@ -236,8 +243,13 @@ async function scoreRound(){
  for(const p of ps){const s=await get(dbref(pickPath(p.id)));records.push({id:p.id,...(s.val()||{})});}
  const hotSnap=await get(dbref(`privateSelections/${roomCode}/_round/hotShotId`));const hot=hotSnap.val();
  if(!hot){err("The Hot Shot role hasn't been confirmed.");return;}
-records.forEach(x=>{if(!x.finalSelection)x.finalSelection=x.selection;});
-const correct=records.filter(x=>x.id!==hot&&x.finalSelection===hot).length; 
+ const waiting=records.filter(x=>x.id!==hot&&!x.finalized);
+ if(waiting.length){
+  err(`Waiting for ${waiting.length} eligible player(s) to finalize their selection.`);
+  return;
+ }
+ records.forEach(x=>{if(!x.finalSelection)x.finalSelection=x.selection;});
+ const correct=records.filter(x=>x.id!==hot&&x.finalSelection===hot).length; 
 const scores={};records.forEach(x=>{
   if(x.id===hot)return;
   const delta=x.finalSelection===hot?1:(x.changed?-1:0);
