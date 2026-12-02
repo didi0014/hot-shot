@@ -236,8 +236,9 @@ async function scoreRound(){
  for(const p of ps){const s=await get(dbref(pickPath(p.id)));records.push({id:p.id,...(s.val()||{})});}
  const hotSnap=await get(dbref(`privateSelections/${roomCode}/_round/hotShotId`));const hot=hotSnap.val();
  if(!hot){err("The Hot Shot role hasn't been confirmed.");return;}
- records.forEach(x=>{if(!x.finalSelection)x.finalSelection=x.selection;});\n const correct=records.filter(x=>x.id!==hot&&x.finalSelection===hot).length;
- const scores={};records.forEach(x=>{
+records.forEach(x=>{if(!x.finalSelection)x.finalSelection=x.selection;});
+const correct=records.filter(x=>x.id!==hot&&x.finalSelection===hot).length; 
+const scores={};records.forEach(x=>{
   if(x.id===hot)return;
   const delta=x.finalSelection===hot?1:(x.changed?-1:0);
   scores[x.id]=delta;
