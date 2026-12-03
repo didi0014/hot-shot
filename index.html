@@ -232,7 +232,7 @@ async function checkSelections(){
   const hot=claims[0].id;
   const counts={};
   picks.forEach(p=>{if(p.selection!=="SELF")counts[p.selection]=(counts[p.selection]||0)+1;});
-  await update(dbref(""),{
+  await update(ref(db),{
    [`privateSelections/${roomCode}/_round/hotShotId`]:hot,
    [`privateSelections/${roomCode}/${hot}/isHotShot`]:true,
    [`games/${roomCode}/phase`] : "tally",
