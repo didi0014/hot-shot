@@ -98,7 +98,7 @@ function clearErr(){hide("error");}
 function section(id){["home","profile","lobby","game","winner","scores"].forEach(x=>hide(x));show(id);clearErr();}
 function cleanName(s){return (s||"").trim().slice(0,16)||"PLAYER";}
 function code(){return Math.random().toString(36).slice(2,7).toUpperCase();}
-function dbref(path){return ref(db,path);}
+function dbref(path){return path ? ref(db,path) : ref(db);}
 function playerList(){return Object.entries(room?.players||{}).map(([id,p])=>({id,...p}));}
 function me(){return room?.players?.[uid];}
 function leaderId(){return room?.round?.leaderId;}
